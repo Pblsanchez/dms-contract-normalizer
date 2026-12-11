@@ -683,6 +683,16 @@ var REGLAS = (function () {
                         data[rowIndex][24] = 'false';
                         log(`   → AllowsStorage forzado a "false" en hoja "Contrato"`, 'info');
                     }
+                    // T-029 E7b (D-197): en la hoja Contrato el SLA va con el nombre que usa DMS
+                    const slaDms = { 'sla 1 estandar': 'SLA 1', 'sla 1 estándar': 'SLA 1', 'sla 2 acordado': 'SLA 2', 'sla 3 urgente': 'SLA 3' };
+                    const iSla = (data[0] || []).map(x => String(x).trim()).indexOf('SLA');
+                    if (iSla >= 0 && data[rowIndex]) {
+                        const slaTxt = String(data[rowIndex][iSla] || '').trim();
+                        if (slaDms[slaTxt.toLowerCase()]) {
+                            data[rowIndex][iSla] = slaDms[slaTxt.toLowerCase()];
+                            log(`   → SLA en hoja "Contrato": "${slaTxt}" → "${data[rowIndex][iSla]}" (nombre de DMS)`, 'info');
+                        }
+                    }
                 }
             }
 

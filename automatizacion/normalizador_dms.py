@@ -21,6 +21,9 @@ al comercial); (2) errores de formula en cualquier otra hoja de salida frenan el
 Regla E7a de T-029 (2026-12-11): SLA con los 8 nombres de D-186 (modelo V10) mas SLA 1/2/3 del modelo viejo;
 variantes de escritura -> nombre exacto; los errores de SLA y Plazo listan los de D-186.
 
+Regla E7b de T-029 (D-197, 2026-12-11): en la hoja Contrato el SLA va con el nombre de DMS
+(SLA 1 Estandar -> SLA 1, SLA 2 Acordado -> SLA 2, SLA 3 Urgente -> SLA 3; el resto igual).
+
 Uso: python3 normalizador_dms.py <entrada.xlsx | datos.json> <carpeta_salida>
 (datos.json = texto que devuelve el Office Script LeerAltaContratoDMS.ts del flujo de T-020)
 Salida: JSON con ok, errores, log, archivo, codigoERP, solicitante (6 digitos), razonSocial.
@@ -40,6 +43,7 @@ TIPOS_VALIDOS = ['Minorista', 'Mayorista', 'Cadena de fr\u00edo', 'Cargas comple
                  'Log\u00edstica inversa', 'Paqueter\u00eda', 'Retira dep\u00f3sito', 'Log\u00edstica Asegurada']
 SLAS_D186 = ['SLA 1 Estandar', 'SLA 2 Acordado', 'SLA 3 Urgente', 'SLA 4 - Logistica Asegurada V2', 'SLA BIGGER', 'SLA IRREGULARES', 'SLA PALLETS', 'SLA SMALLER']  # D-186 (modelo V10, fila 15)
 SLAS_VALIDOS = SLAS_D186 + ['SLA 1', 'SLA 2', 'SLA 3']  # T-029 E7a: se siguen aceptando los del modelo viejo
+SLA_A_DMS = {'SLA 1 Estandar': 'SLA 1', 'SLA 2 Acordado': 'SLA 2', 'SLA 3 Urgente': 'SLA 3'}  # T-029 E7b (D-197): en la hoja Contrato, el nombre que usa DMS
 DICCIONARIOS = {
     'TipoDeEnvio': {
         'minorista': 'Minorista', 'mayorista': 'Mayorista',
@@ -474,6 +478,8 @@ def procesar(entrada, carpeta_salida):
             enc = [str(x).strip() for x in data[0]]
             for campo in CAMPOS_A_CONTRATO:  # D-107.1
                 v = finales.get(campo, '')
+                if campo == 'SLA' and v in SLA_A_DMS:  # T-029 E7b (D-197)
+                    v = SLA_A_DMS[v]
                 if v and campo in enc:
                     k = enc.index(campo)
                     while len(fila) <= k:
