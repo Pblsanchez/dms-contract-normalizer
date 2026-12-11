@@ -18,6 +18,9 @@ Reglas D-110 (2026-11-20, Pablo): (1) si la hoja Direcciones trae errores de for
 se arma desde el bloque de direcciones del Formulario (log DIRECCIONES_RECONSTRUIDAS, para avisar
 al comercial); (2) errores de formula en cualquier otra hoja de salida frenan el proceso.
 
+Regla E7a de T-029 (2026-12-11): SLA con los 8 nombres de D-186 (modelo V10) mas SLA 1/2/3 del modelo viejo;
+variantes de escritura -> nombre exacto; los errores de SLA y Plazo listan los de D-186.
+
 Uso: python3 normalizador_dms.py <entrada.xlsx | datos.json> <carpeta_salida>
 (datos.json = texto que devuelve el Office Script LeerAltaContratoDMS.ts del flujo de T-020)
 Salida: JSON con ok, errores, log, archivo, codigoERP, solicitante (6 digitos), razonSocial.
@@ -35,7 +38,8 @@ ENVOLVENTES = ['"', "'", '-', '_', '*', '\u2013', '\u2014', '`', '\u00ab', '\u00
                '\u201c', '\u201d', '\u2018', '\u2019', '(', ')']
 TIPOS_VALIDOS = ['Minorista', 'Mayorista', 'Cadena de fr\u00edo', 'Cargas completas', 'Congelado',
                  'Log\u00edstica inversa', 'Paqueter\u00eda', 'Retira dep\u00f3sito', 'Log\u00edstica Asegurada']
-SLAS_VALIDOS = ['SLA 1', 'SLA 2', 'SLA 3', 'SLA 4 - Logistica Asegurada V2', 'SLA PALLETS', 'SLA BIGGER']
+SLAS_D186 = ['SLA 1 Estandar', 'SLA 2 Acordado', 'SLA 3 Urgente', 'SLA 4 - Logistica Asegurada V2', 'SLA BIGGER', 'SLA IRREGULARES', 'SLA PALLETS', 'SLA SMALLER']  # D-186 (modelo V10, fila 15)
+SLAS_VALIDOS = SLAS_D186 + ['SLA 1', 'SLA 2', 'SLA 3']  # T-029 E7a: se siguen aceptando los del modelo viejo
 DICCIONARIOS = {
     'TipoDeEnvio': {
         'minorista': 'Minorista', 'mayorista': 'Mayorista',
@@ -58,7 +62,9 @@ DICCIONARIOS = {
         'logistica asegurada v2': 'SLA 4 - Logistica Asegurada V2',
         'sla pallet': 'SLA PALLETS', 'sla pallets': 'SLA PALLETS', 'slapallet': 'SLA PALLETS',
         'slapallets': 'SLA PALLETS', 'sla bigger': 'SLA BIGGER', 'sla biger': 'SLA BIGGER',
-        'slabigger': 'SLA BIGGER'},
+        'slabigger': 'SLA BIGGER',
+        # T-029 E7a: variantes de los nombres de D-186
+        'sla 1 estandar': 'SLA 1 Estandar', 'sla 1 est\u00e1ndar': 'SLA 1 Estandar', 'sla 1 - estandar': 'SLA 1 Estandar', 'sla 1 - est\u00e1ndar': 'SLA 1 Estandar', 'sla1 estandar': 'SLA 1 Estandar', 'sla 2 acordado': 'SLA 2 Acordado', 'sla 2 - acordado': 'SLA 2 Acordado', 'sla2 acordado': 'SLA 2 Acordado', 'sla 3 urgente': 'SLA 3 Urgente', 'sla 3 - urgente': 'SLA 3 Urgente', 'sla3 urgente': 'SLA 3 Urgente', 'sla irregulares': 'SLA IRREGULARES', 'sla irregular': 'SLA IRREGULARES', 'slairregulares': 'SLA IRREGULARES', 'sla smaller': 'SLA SMALLER', 'sla small': 'SLA SMALLER', 'slasmaller': 'SLA SMALLER'},
     'Continente': {
         'pallet': 'Pallet', 'pallets': 'Pallet', 'bigger': 'Bultos Bigger',
         'bultos bigger': 'Bultos Bigger', 'bulto bigger': 'Bultos Bigger',
@@ -264,9 +270,9 @@ def validar_formulario(form, refs, log):
                 if campo == 'TipoDeEnvio':
                     vv = TIPOS_VALIDOS
                 elif campo == 'SLA':
-                    vv = SLAS_VALIDOS
+                    vv = SLAS_D186
                 elif campo == 'Plazo':
-                    vv = ['SLA 1 - Est\u00e1ndar B2B', 'SLA 2 - Acordado con cliente', 'SLA 3 - Urgente']
+                    vv = SLAS_D186  # T-029 E7a: en el V10 el Plazo es =C15 (el mismo SLA)
                 else:
                     t = {'Log\u00edstica Solicitada': 'logistica', 'Continente': 'continente', 'FormularioMobileB2B': 'formulario'}.get(campo)
                     vv = [it['key'] for it in refs.get(t, [])] if t else []

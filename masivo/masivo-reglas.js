@@ -235,20 +235,9 @@ var REGLAS = (function () {
                             'Paquetería', 'Retira depósito', 'Logística Asegurada'
                         ];
                     } else if (campo === 'SLA') {
-                        valoresValidos = [
-                            'SLA 1',
-                            'SLA 2',
-                            'SLA 3',
-                            'SLA 4 - Logistica Asegurada V2',
-                            'SLA PALLETS',
-                            'SLA BIGGER'
-                        ];
+                        valoresValidos = ['SLA 1 Estandar', 'SLA 2 Acordado', 'SLA 3 Urgente', 'SLA 4 - Logistica Asegurada V2', 'SLA BIGGER', 'SLA IRREGULARES', 'SLA PALLETS', 'SLA SMALLER']; // T-029 E7a: D-186
                     } else if (campo === 'Plazo') {
-                        valoresValidos = [
-                            'SLA 1 - Estándar B2B',
-                            'SLA 2 - Acordado con cliente',
-                            'SLA 3 - Urgente'
-                        ];
+                        valoresValidos = ['SLA 1 Estandar', 'SLA 2 Acordado', 'SLA 3 Urgente', 'SLA 4 - Logistica Asegurada V2', 'SLA BIGGER', 'SLA IRREGULARES', 'SLA PALLETS', 'SLA SMALLER']; // T-029 E7a: en el V10 el Plazo es =C15 (el mismo SLA)
                     } else {
                         const map = {
                             'Logística Solicitada': 'logistica',
@@ -462,7 +451,8 @@ var REGLAS = (function () {
                 'slapallets': 'SLA PALLETS',
                 'sla bigger': 'SLA BIGGER',
                 'sla biger': 'SLA BIGGER',
-                'slabigger': 'SLA BIGGER'
+                'slabigger': 'SLA BIGGER', // T-029 E7a: variantes de D-186
+                'sla 1 estandar': 'SLA 1 Estandar', 'sla 1 estándar': 'SLA 1 Estandar', 'sla 1 - estandar': 'SLA 1 Estandar', 'sla 1 - estándar': 'SLA 1 Estandar', 'sla1 estandar': 'SLA 1 Estandar', 'sla 2 acordado': 'SLA 2 Acordado', 'sla 2 - acordado': 'SLA 2 Acordado', 'sla2 acordado': 'SLA 2 Acordado', 'sla 3 urgente': 'SLA 3 Urgente', 'sla 3 - urgente': 'SLA 3 Urgente', 'sla3 urgente': 'SLA 3 Urgente', 'sla irregulares': 'SLA IRREGULARES', 'sla irregular': 'SLA IRREGULARES', 'slairregulares': 'SLA IRREGULARES', 'sla smaller': 'SLA SMALLER', 'sla small': 'SLA SMALLER', 'slasmaller': 'SLA SMALLER'
             },
             'Continente': {
                 'pallet': 'Pallet',
@@ -541,14 +531,7 @@ var REGLAS = (function () {
             };
         }
 
-        const slasValidos = [
-            'SLA 1',
-            'SLA 2',
-            'SLA 3',
-            'SLA 4 - Logistica Asegurada V2',
-            'SLA PALLETS',
-            'SLA BIGGER'
-        ];
+        const slasValidos = ['SLA 1 Estandar', 'SLA 2 Acordado', 'SLA 3 Urgente', 'SLA 4 - Logistica Asegurada V2', 'SLA BIGGER', 'SLA IRREGULARES', 'SLA PALLETS', 'SLA SMALLER', 'SLA 1', 'SLA 2', 'SLA 3']; // T-029 E7a: D-186 + los del modelo viejo
 
         if (campo === 'SLA' || campo === 'Plazo') {
             const esValido = slasValidos.includes(valorNormalizado);

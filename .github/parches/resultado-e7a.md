@@ -1,6 +1,6 @@
 # T-029 E7a - SLA del modelo V10 (D-186) en el normalizador
 
-Corrida: 2026-12-11T16:17:51.867268Z
+Corrida: 2026-12-11T16:20:30.694522Z
 
 ## Antes del cambio
 
@@ -66,9 +66,9 @@ Corrida: 2026-12-11T16:17:51.867268Z
 | JS masivo | SLA SMALLER | OK | True | SLA SMALLER |  |
 | JS masivo | sla 1 estándar (variante) | OK | True | SLA 1 Estandar |  |
 | JS masivo | SLA 1 (modelo viejo) | OK | True | SLA 1 |  |
-| JS masivo | Pallet con SLA 1 Estandar (regla Continente) | FALLA | True | SLA 1 Estandar |  |
+| JS masivo | Pallet con SLA 1 Estandar (regla Continente) | OK | True | SLA 1 Estandar |  |
 | JS masivo | SLA 9 (invalido, el error lista D-186) | OK | False | SLA 9 | Campo "SLA" = "SLA 9" no es válido. Valores válidos: SLA 1 Estandar, SLA 2 Acordado, SLA 3 Urgente, SLA 4 - Logistica Asegurada V2, SLA BIGGER, SLA IRREGULARES, SLA PALLETS, SLA SM |
 
 Web (normalizador-2.js) con las mismas reglas que masivo: OK
 
-**Resultado final: FALLA**
+**Resultado final: OK**
