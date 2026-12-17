@@ -58,6 +58,12 @@
                     log(`✅ ${file.name}: Validación correcta`, 'success');
 
                     const normalizedWB = normalizeWorkbook(workbook);
+                    if (normalizedWB.Errores && normalizedWB.Errores.length) {  // T-014 D-213
+                        validCount--; errorCount++;
+                        log(`❌ ${file.name}: ${normalizedWB.Errores.length} error(es) en la hoja Contrato`, 'error');
+                        for (const err of normalizedWB.Errores) log(`   → ${err}`, 'error');
+                        continue;
+                    }
 
                     const sheetNames = normalizedWB.SheetNames;
                     const formularioIndex = sheetNames.indexOf('Formulario');
@@ -181,10 +187,13 @@
 
             for (let i = 1; i < data.length; i++) {
                 const row = data[i];
-                const tieneDatos = row.some(cell => {
-                    const valor = String(cell).trim();
-                    return valor !== '' && valor !== '0';
-                });
+                // T-014 D-213: "No", "N/A", "-" no son dato y el AddressType solo no alcanza (como D-107.3 del Python)
+            const iTipoDir = (header || []).map(x => String(x).trim()).indexOf('AddressType');
+            const VACIOS_DIR = ['', '0', 'no', 'n/a', 'na', '-', 's/d', 'sin dato', 'null'];
+            const tieneDatos = row.some((cell, k) => {
+                if (k === iTipoDir) return false;
+                return !VACIOS_DIR.includes(String(cell).trim().toLowerCase());
+            });
 
                 if (tieneDatos) {
                     nuevasFilas.push(row);
@@ -809,6 +818,42 @@
                             data[rowIndex][24] = 'false';
                             log(`   → AllowsStorage forzado a "false" en hoja "Contrato"`, 'info');
                         }
+                    // T-014 D-213: Contrato alineado con el Formulario (codigo y descripcion siempre; celdas con error de formula si hay dato)
+                    {
+                        const fSheet = workbook.Sheets['Formulario'];
+                        const fData = fSheet ? XLSX.utils.sheet_to_json(fSheet, { header: 1, defval: '' }) : [];
+                        const valF = {};
+                        for (const r of fData) {
+                            const k = String((r && r[0]) || '').trim();
+                            if (k && !(k in valF)) valF[k] = String(r[2] == null ? '' : r[2]).trim();
+                        }
+                        if ('HasDeliveryNote' in valF) valF['DeliveryNote'] = valF['HasDeliveryNote'];
+                        const hdrC = (data[0] || []).map(x => String(x).trim());
+                        const filaC = data[rowIndex] || [];
+                        const esErr = (v) => /^#[\u00a1\u00bf]?[A-Z\/0]+[!?]?$/i.test(String(v == null ? '' : v).trim());
+                        const celdaErr = (c) => {
+                            if (!XLSX.utils.encode_cell || !originalSheet) return false;
+                            const cell = originalSheet[XLSX.utils.encode_cell({ r: rowIndex, c: c })];
+                            return !!(cell && cell.t === 'e');
+                        };
+                        const erroresC = [];
+                        hdrC.forEach((h, c) => {
+                            const fijo = (h === 'CodigoContratoERP' || h === 'DescripcionContratoERP');
+                            const roto = esErr(filaC[c]) || celdaErr(c);
+                            if (!fijo && !roto) return;
+                            const v = valF[h];
+                            if (v !== undefined && v !== '') {
+                                if (String(filaC[c] == null ? '' : filaC[c]).trim() !== v) {
+                                    log(`   \u2192 Contrato.${h} auto-corregido de "${roto ? 'error de f\u00f3rmula' : filaC[c]}" a "${v}" (igual al Formulario)`, 'warning');
+                                    filaC[c] = v;
+                                }
+                            } else if (roto) {
+                                erroresC.push(`La hoja "Contrato" tiene un error de f\u00f3rmula en ${h} y el Formulario no trae el dato`);
+                            }
+                        });
+                        data[rowIndex] = filaC;
+                        if (erroresC.length) newWB.Errores = (newWB.Errores || []).concat(erroresC);
+                    }
                     // T-029 E7b (D-197): en la hoja Contrato el SLA va con el nombre que usa DMS
                     const slaDms = { 'sla 1 estandar': 'SLA 1', 'sla 1 estándar': 'SLA 1', 'sla 2 acordado': 'SLA 2', 'sla 3 urgente': 'SLA 3' };
                     const iSla = (data[0] || []).map(x => String(x).trim()).indexOf('SLA');

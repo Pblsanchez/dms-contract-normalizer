@@ -24,6 +24,9 @@ variantes de escritura -> nombre exacto; los errores de SLA y Plazo listan los d
 Regla E7b de T-029 (D-197, 2026-12-11): en la hoja Contrato el SLA va con el nombre de DMS
 (SLA 1 Estandar -> SLA 1, SLA 2 Acordado -> SLA 2, SLA 3 Urgente -> SLA 3; el resto igual).
 
+Regla T-014 (D-213, 2026-12-17): CodigoContratoERP y DescripcionContratoERP de la hoja Contrato salen
+del Formulario; en Direcciones "No", "N/A", "-", "S/D" no son dato.
+
 Uso: python3 normalizador_dms.py <entrada.xlsx | datos.json> <carpeta_salida>
 (datos.json = texto que devuelve el Office Script LeerAltaContratoDMS.ts del flujo de T-020)
 Salida: JSON con ok, errores, log, archivo, codigoERP, solicitante (6 digitos), razonSocial.
@@ -83,7 +86,7 @@ CAMPOS_REFERENCIA = ['TipoDeEnvio', 'Log\u00edstica Solicitada', 'Continente', '
 BOOLEANOS = ['AllowRescue', 'AllowWithdrawPartialValues', 'ObligatoryGauge', 'AllowPartialDelivery',
              'IsCentralizedReturn', 'HasCollectionManagement', 'AllowPrintDocumentationReturn', '\u00bfEs recambio?']
 # D-107.1: campos del Formulario que se copian a la hoja Contrato (por nombre de columna)
-CAMPOS_A_CONTRATO = ['SLA', 'TipoDeEnvio']
+CAMPOS_A_CONTRATO = ['SLA', 'TipoDeEnvio', 'CodigoContratoERP', 'DescripcionContratoERP']  # T-014 D-213: codigo y descripcion tambien
 
 
 def js_str(v):
@@ -345,6 +348,9 @@ def recortar_espacios_finales(data):
     return n
 
 
+VACIOS_DIR = ('', '0', 'no', 'n/a', 'na', '-', 's/d', 'sin dato', 'null', 'none')  # T-014 D-213: no son dato
+
+
 def limpiar_direcciones(data):
     """D-107.3: quedan solo las filas con algun dato ademas del AddressType (vacio y 0 no son dato)."""
     if not data:
@@ -353,7 +359,7 @@ def limpiar_direcciones(data):
     col_tipo = enc.index('AddressType') if 'AddressType' in enc else -1
     filas = [data[0]]
     for f in data[1:]:
-        if any(str(x).strip() not in ('', '0') for k, x in enumerate(f) if k != col_tipo):
+        if any(str(x if x is not None else '').strip().lower() not in VACIOS_DIR for k, x in enumerate(f) if k != col_tipo):  # T-014 D-213
             # D-108.2: domicilio con datos pero sin AddressType (vacio o 0) -> 1
             if col_tipo >= 0:
                 while len(f) <= col_tipo:

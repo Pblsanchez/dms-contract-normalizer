@@ -27,7 +27,7 @@ var MASIVO = (function () {
         var nd = REGLAS.getNombreArchivoData(wb);
         if (nd.error) { r.estado = "Con error"; r.errores = [nd.error]; }
         else {
-          var nwb = REGLAS.normalizeWorkbook(wb);
+          var nwb = REGLAS.normalizeWorkbook(wb); if (nwb.Errores && nwb.Errores.length) throw { t014: nwb.Errores }; // T-014 D-213
           var i = nwb.SheetNames.indexOf("Formulario");
           if (i !== -1) { nwb.SheetNames.splice(i, 1); delete nwb.Sheets["Formulario"]; }
           var j = nwb.SheetNames.indexOf("Referencias");
@@ -37,7 +37,7 @@ var MASIVO = (function () {
           r.estado = "OK"; r.salida = nombre; r.contrato = nd.codigoERP; r.wb = nwb;
         }
       }
-    } catch (e) { r.estado = "Con error"; r.errores = ["No se pudo leer el archivo: " + (e && e.message ? e.message : e)]; }
+    } catch (e) { r.estado = "Con error"; r.errores = e && e.t014 ? e.t014.slice() : ["No se pudo leer el archivo: " + (e && e.message ? e.message : e)]; }
     r.correcciones = lineas.filter(function (l) { return /normalizado|auto-corregido|limpiado|eliminaron|forzado/i.test(l.m); })
       .map(function (l) { return l.m.replace(/^[⚠️✅\s]+/u, ""); });
     REGLAS.setLog(null);
